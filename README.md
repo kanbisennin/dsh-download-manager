@@ -32,10 +32,10 @@
 
 目标版本：DSH `0.3.0-rc.4`。
 
-从 GitHub 安装（把 `<owner>` 换成仓库所有者）：
+从 GitHub 安装：
 
 ```bash
-dsh plugin --profile web add github:<owner>/dsh-download-manager
+dsh plugin --profile web add github:kanbisennin/dsh-download-manager
 ```
 
 桌面版把 `--profile web` 换成 `--profile desktop`。也可以在插件管理页用本地目录添加本仓库。安装后打开任意 Session，标题栏会出现「下载」按钮。

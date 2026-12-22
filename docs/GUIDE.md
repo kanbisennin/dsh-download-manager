@@ -89,12 +89,11 @@ Manage real background HTTP(S) downloads started through DeepSeek Harness, with 
 
 ### 安装状态和开发验证
 
-本目录就是可安装的 bundle（`dsh-download-manager` 1.0.0）。可以从 GitHub 安装：`dsh plugin --profile web add github:<owner>/dsh-download-manager`；也可以在 DSH 的 Plugins 页面用 Add plugin 选择这个目录。安装后打开任意 Session，标题栏会出现「下载」按钮。
+本目录就是可安装的 bundle（`dsh-download-manager` 1.0.0）。可以从 GitHub 安装：`dsh plugin --profile web add github:kanbisennin/dsh-download-manager`；也可以在 DSH 的 Plugins 页面用 Add plugin 选择这个目录。安装后打开任意 Session，标题栏会出现「下载」按钮。
 
 测试只依赖 Node 标准库，使用内置的本地 HTTP 服务器验证了：限速下载的进度与速度、暂停/续传、取消、服务器忽略 Range 时从头下载、远端文件在暂停期间变化时拒绝续传、404 错误、Content-Disposition 文件名与重名递增；还覆盖了 60/40 速度加权与停滞归零、脚本/tqdm/aria2/git/docker/pip/yt-dlp/wget/curl 进度片段解析、下载命令识别、普通后台任务的增量只读观察、状态映射、取消、临时文件扫描（跳过依赖目录）、命令目标路径的磁盘采样与结算后字节保留，以及稀疏日志下的一秒级速度估算。另有不依赖浏览器的注册测试（Host 工作区围栏、工具 JSON 输出、GET/POST 路由形态、Client 词典和 slot/标签注册）。
 
 ```powershell
-cd "E:\DSH Workspace\Deepseek Harness配置\download-manager"
 npm test
 ```
 
