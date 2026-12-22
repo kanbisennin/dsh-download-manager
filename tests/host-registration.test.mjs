@@ -305,6 +305,7 @@ test('Host apply registers the tool and authenticated routes, fences the workspa
       afterClear.tasks.every(task => task.external === true || ['connecting', 'running', 'paused', 'cancelling'].includes(task.status)),
       true,
     )
+    assert.equal(await readFile(path.join(workspace, 'downloads', 'named.bin'), 'utf8'), 'host route browser flow payload')
     assert.equal(routes.get('/api/download-manager/state').kind, 'exact')
     assert.equal(typeof routes.get('/api/download-manager/state').resource, 'function')
   } finally {

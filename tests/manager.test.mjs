@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import {
@@ -176,22 +176,43 @@ test('managed speed is a 60/40 blend of the 3-second average and a >=500ms insta
   assert.equal(task.etaSeconds, null)
 })
 
-test('manager finished history can be pruned by age or cleared immediately without touching active tasks', () => {
-  const manager = new DownloadManager({ jobs: createFakeJobs() })
-  const session = 'history-session'
-  manager.tasks.set('old', { sessionId: session, status: 'completed', finishedAt: Date.now() - 16 * 60 * 1000 })
-  manager.tasks.set('new', { sessionId: session, status: 'completed', finishedAt: Date.now() })
-  manager.tasks.set('live', { sessionId: session, status: 'running', finishedAt: undefined })
-  manager.tasks.set('foreign', { sessionId: 'other', status: 'completed', finishedAt: Date.now() - 20 * 60 * 1000 })
-  assert.equal(manager.pruneFinished(session), 1)
-  assert.equal(manager.tasks.has('old'), false)
-  assert.equal(manager.tasks.has('new'), true)
-  assert.equal(manager.tasks.has('live'), true)
-  assert.equal(manager.tasks.has('foreign'), true)
-  assert.equal(manager.clearFinished(session), 1)
-  assert.equal(manager.tasks.has('new'), false)
-  assert.equal(manager.tasks.has('live'), true)
-  assert.equal(manager.tasks.has('foreign'), true)
+test('manager finished history can be pruned by age or cleared immediately without touching active tasks or disk files', async () => {
+  await withDownloadWorkspace(async directory => {
+    const completedPath = path.join(directory, 'done.bin')
+    const partPath = path.join(directory, 'partial.bin.part')
+    await writeFile(completedPath, Buffer.from('complete-bytes'))
+    await writeFile(partPath, Buffer.from('partial-bytes'))
+
+    const manager = new DownloadManager({ jobs: createFakeJobs() })
+    const session = 'history-session'
+    manager.tasks.set('old', {
+      sessionId: session,
+      status: 'completed',
+      finishedAt: Date.now() - 16 * 60 * 1000,
+      finalPath: completedPath,
+      partPath,
+    })
+    manager.tasks.set('new', {
+      sessionId: session,
+      status: 'cancelled',
+      finishedAt: Date.now(),
+      finalPath: completedPath,
+      partPath,
+    })
+    manager.tasks.set('live', { sessionId: session, status: 'running', finishedAt: undefined })
+    manager.tasks.set('foreign', { sessionId: 'other', status: 'completed', finishedAt: Date.now() - 20 * 60 * 1000 })
+    assert.equal(manager.pruneFinished(session), 1)
+    assert.equal(manager.tasks.has('old'), false)
+    assert.equal(manager.tasks.has('new'), true)
+    assert.equal(manager.tasks.has('live'), true)
+    assert.equal(manager.tasks.has('foreign'), true)
+    assert.equal(manager.clearFinished(session), 1)
+    assert.equal(manager.tasks.has('new'), false)
+    assert.equal(manager.tasks.has('live'), true)
+    assert.equal(manager.tasks.has('foreign'), true)
+    assert.equal((await stat(completedPath)).size, Buffer.byteLength('complete-bytes'))
+    assert.equal((await stat(partPath)).size, Buffer.byteLength('partial-bytes'))
+  })
 })
 
 test('a throttled download reports progress and speed, pauses, resumes with Range, and completes', async () => {

@@ -76,7 +76,7 @@ test('the browser module registers a tab type, a body, a header entry, and compl
   const dicts = dictionaries.get('downloadManager')
   assert.ok(dicts, 'locale namespace registered')
   assert.deepEqual(Object.keys(dicts.zh).sort(), Object.keys(dicts.en).sort(), 'zh and en key sets match')
-  for (const key of ['header.label', 'header.aria', 'tab.title', 'guide.title', 'panel.title', 'empty.title', 'status.running', 'status.paused', 'status.completed', 'action.pause', 'action.resume', 'action.stop', 'action.confirmStop', 'progress.aria']) {
+  for (const key of ['header.label', 'header.aria', 'tab.title', 'guide.title', 'panel.title', 'empty.title', 'status.running', 'status.paused', 'status.completed', 'action.pause', 'action.resume', 'action.stop', 'action.confirmStop', 'progress.aria', 'history.clear', 'section.finished']) {
     assert.ok(Object.hasOwn(dicts.zh, key), `zh has ${key}`)
     assert.ok(Object.hasOwn(dicts.en, key), `en has ${key}`)
   }
