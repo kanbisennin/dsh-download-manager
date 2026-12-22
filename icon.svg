@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Download manager">
+  <path d="M18 5.5v17.2" fill="none" stroke="#3272b5" stroke-width="3.3" stroke-linecap="round"/>
+  <path d="M11.3 16.7 18 23.4l6.7-6.7" fill="none" stroke="#3272b5" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M7.4 25.2v4.3c0 1.1.9 2 2 2h17.2c1.1 0 2-.9 2-2v-4.3" fill="none" stroke="#3272b5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="27.2" cy="9" r="3.8" fill="#6aa6dd"/>
+</svg>

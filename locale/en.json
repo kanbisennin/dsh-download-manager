@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Download manager",
+    "description": "Starts HTTP(S) downloads as DSH background jobs and shows live progress and speed in a right-sidebar Downloads tab and session-header button. Pause, resume (HTTP Range), and cancel are available through download_manager; it also observes existing pwsh/bash and other DSH background jobs via retained-output progress parsing and partial-file growth. Files stay inside the Session workspace; live tasks last for this DSH process."
+  }
+}

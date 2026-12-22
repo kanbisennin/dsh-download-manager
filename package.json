@@ -1,0 +1,56 @@
+{
+  "name": "dsh-download-manager",
+  "version": "1.0.0",
+  "description": "Background HTTP(S) download manager for DeepSeek Harness with a live progress, speed, pause/resume panel and automatic observation of existing background downloads from common tools.",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "download-manager"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/**/*.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md",
+    "tests/**/*.mjs",
+    "docs/GUIDE.md",
+    "docs/screenshot.png",
+    "screenshots.json",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node tests/external-jobs.test.mjs && node tests/manager.test.mjs && node tests/host-registration.test.mjs && node tests/client-registration.test.mjs"
+  }
+}

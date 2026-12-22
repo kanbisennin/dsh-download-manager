@@ -1,0 +1,3 @@
+- insert:
+    - id: download-manager
+      name: dsh-download-manager
