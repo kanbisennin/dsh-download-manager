@@ -403,6 +403,7 @@ export function apply(ctx) {
     observer.caches.clear()
     observer.workspaceCaches.clear()
     observer.transferCaches.clear()
+    observer.probeCaches.clear()
     observer.dismissedFinished.clear()
   }, 'download-manager: cancel downloads on unload')
 }

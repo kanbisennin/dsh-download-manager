@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import http from 'node:http'
 import { appendFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -85,6 +86,14 @@ test('progress parser covers transfer-dock formats: aria2, git, docker, pip, yt-
   assert.equal(curl.weak, true, 'bare percentage lines are weak evidence used only after a download command was detected')
 
   assert.equal(parseProgressText('Counting objects: 100% (12/12), done.'), null)
+})
+
+test('progress parser still finds totals after later log lines push the progress line out of a short tail', () => {
+  const buried = `  muse-stq-3.00: 8.40 / 13.86 GiB (5.75 MiB/s, ETA 16 min)\n${'noise line without sizes\n'.repeat(900)}`
+  const parsed = parseProgressText(buried)
+  assert.equal(parsed.label, 'muse-stq-3.00')
+  close(parsed.totalBytes, 13.86 * GiB)
+  close(parsed.bytes, 8.40 * GiB)
 })
 
 test('download command detection identifies common tools while rejecting unrelated servers', () => {
@@ -360,6 +369,60 @@ test('detected curl downloads get tool/name labels and disk-sampled bytes and sp
     assert.equal(task.status, 'completed')
     assert.ok(task.bytes >= 256 * 1024, 'settlement keeps the last disk-sampled byte count for a silent download')
   } finally {
+    await rm(workspace, { recursive: true, force: true })
+  }
+})
+
+async function serveSized(size) {
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'content-length': String(size), 'content-type': 'application/octet-stream' })
+    res.end()
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const { port } = server.address()
+  return {
+    url: `http://127.0.0.1:${port}/late.bin`,
+    close: () => new Promise(resolve => server.close(resolve)),
+  }
+}
+
+test('reopening the observer recovers totals from earlier progress lines and silent curl HEAD probes', async () => {
+  const registry = makeRegistry()
+  registry.add({ id: 'pwsh-reopen', label: 'python .tmp-pdl.py', startedAt: Date.now() - 31_000 })
+  registry.append('pwsh-reopen', '  muse-stq-3.00: 8.40 / 13.86 GiB (5.75 MiB/s, ETA 16 min)\n')
+  const watching = new ExternalJobObserver({ jobs: registry, manager: { tasks: new Map() } })
+  const first = (await watching.list('session-a'))[0]
+  close(first.totalBytes, 13.86 * GiB)
+  registry.append('pwsh-reopen', 'noise line without sizes\n'.repeat(900))
+  const stillWatching = (await watching.list('session-a'))[0]
+  close(stillWatching.totalBytes, 13.86 * GiB)
+
+  const reopened = new ExternalJobObserver({ jobs: registry, manager: { tasks: new Map() } })
+  const restored = (await reopened.list('session-a'))[0]
+  assert.equal(restored.fileName, 'muse-stq-3.00')
+  close(restored.bytes, 8.40 * GiB)
+  close(restored.totalBytes, 13.86 * GiB)
+
+  const server = await serveSized(12_345_678)
+  const workspace = await mkdtemp(path.join(tmpdir(), 'dsh-download-reopen-curl-'))
+  try {
+    const curlRegistry = makeRegistry()
+    curlRegistry.add({
+      id: 'pwsh-curl-reopen',
+      label: `curl.exe -L -s -o out.bin ${server.url}`,
+      startedAt: Date.now() - 5_000,
+    })
+    await writeFile(path.join(workspace, 'out.bin'), Buffer.alloc(64 * 1024, 1))
+    const late = new ExternalJobObserver({
+      jobs: curlRegistry, manager: { tasks: new Map() }, getWorkspace: async () => workspace,
+    })
+    let task = (await late.list('session-a'))[0]
+    await new Promise(resolve => setTimeout(resolve, 250))
+    task = (await late.list('session-a'))[0]
+    assert.equal(task.totalBytes, 12_345_678, 'late attach still recovers Content-Length for a silent curl job')
+    assert.ok(task.bytes >= 64 * 1024, 'late attach counts the already written target file instead of restarting from 0')
+  } finally {
+    await server.close()
     await rm(workspace, { recursive: true, force: true })
   }
 })
