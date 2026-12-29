@@ -131,6 +131,12 @@ function listText(tasks) {
  * @param {import('@deepseek-ai/cordis').Context} ctx
  */
 export function apply(ctx) {
+  // 0.4 refuses jobs.start until a controller serves the owner. dsh-tool-jobs
+  // attaches one for the model tools, but a custom preset can omit that row;
+  // attaching here keeps download_manager start usable either way. A second
+  // controller is independent and only widens admission.
+  ctx.effect(() => ctx.jobs.attachController('download-manager'), 'download-manager: job controller')
+
   const manager = new DownloadManager({ jobs: ctx.jobs })
 
   const workspaceOf = (sessionId, agent) => {

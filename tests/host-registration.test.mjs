@@ -149,6 +149,7 @@ test('Host apply registers the tool and authenticated routes, fences the workspa
   const agent = { id: 'host-session', session }
   const ctx = {
     jobs,
+    jobsAttachCalls: 0,
     tools: { register(tool) { toolRegistrations.push(tool); return () => {} } },
     webServer: { register(route) { routes.set(route.path, route); return () => {} } },
     effect(factory, label) { const cleanup = factory(); effects.push({ cleanup, label }); return cleanup },
@@ -158,8 +159,15 @@ test('Host apply registers the tool and authenticated routes, fences the workspa
       return undefined
     },
   }
+  jobs.attachController = (name) => {
+    assert.equal(name, 'download-manager')
+    ctx.jobsAttachCalls += 1
+    return () => {}
+  }
   try {
     applyHost(ctx)
+    assert.equal(ctx.jobsAttachCalls, 1)
+    assert.ok(effects.some(entry => entry.label === 'download-manager: job controller'))
     assert.equal(toolRegistrations.length, 1)
     const tool = toolRegistrations[0]
     assert.equal(tool.name, 'download_manager')

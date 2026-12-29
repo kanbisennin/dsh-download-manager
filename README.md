@@ -32,7 +32,7 @@
 
 ## 安装
 
-目标版本：DSH `0.3.0-rc.4`。
+适用于高于 `0.3.0-rc.4` 的 DSH（含 `0.3.0`、`0.4.x` 及之后版本；不包含 `0.3.0-rc.4` 本身）。
 
 从 GitHub 安装：
 
@@ -43,6 +43,11 @@ dsh plugin --profile web add github:kanbisennin/dsh-download-manager
 桌面版把 `--profile web` 换成 `--profile desktop`。也可以在插件管理页用本地目录添加本仓库。安装后打开任意 Session，标题栏会出现「下载」按钮。
 
 ## 更新记录
+
+### 1.0.2
+
+- `engines.dsh` 从 `^0.3.0-rc.4` 改为 `>0.3.0-rc.4`。旧范围按 SemVer 只覆盖 `0.3.x`，`0.4.0-rc.1` 会被拒绝加载。
+- 插件自己挂上 job controller。`0.4` 起，没有 controller 时 `ctx.jobs.start` 会拒绝新任务；以前依赖预设里的 `dsh-tool-jobs`。
 
 ### 1.0.1
 

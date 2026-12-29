@@ -1,6 +1,6 @@
 {
   "name": "dsh-download-manager",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Background HTTP(S) download manager for DeepSeek Harness with a live progress, speed, pause/resume panel and automatic observation of existing background downloads from common tools.",
   "license": "MIT",
   "homepage": "https://github.com/kanbisennin/dsh-download-manager#readme",
@@ -20,7 +20,7 @@
   "type": "module",
   "main": "./index.js",
   "engines": {
-    "dsh": "^0.3.0-rc.4"
+    "dsh": ">0.3.0-rc.4"
   },
   "exports": {
     ".": "./index.js",
